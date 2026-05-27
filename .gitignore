@@ -1,0 +1,19 @@
+# 环境变量（含 API Key）
+.env
+
+# Python 缓存
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+
+# 输出文件
+output/
+
+
+# 系统文件
+*.docx~
+~$*.docx
+
+# IDE
+.idea/
