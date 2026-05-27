@@ -13,7 +13,7 @@
 <h3 align="center">Experiment Report Intelligent Generation System — Powered by LLM Agent</h3>
 
 <p align="center">
-  <strong>滇池学院 · 计算机科学与技术系</strong>
+  <strong>DC学院 · 计算机科学与技术系</strong>
 </p>
 
 ---
