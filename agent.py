@@ -10,6 +10,23 @@ load_dotenv()
 logger = setup_logger("LLMAgent")
 
 
+def clean_markdown_artifacts(text: str) -> str:
+    """
+    终极防御：使用 Python 正则表达式物理清除 LLM 偶尔遗漏的 Markdown 杂质
+    """
+    if not text:
+        return ""
+
+    # 1. 物理消除所有的星号（*）和反引号（`），但保留其中的文字
+    text = text.replace("**", "").replace("*", "").replace("`", "")
+
+    # 2. 消除行首的 Markdown 标题符（如 "### 实验步骤" -> "实验步骤"）
+    text = re.sub(r'^(#+)\s*', '', text, flags=re.MULTILINE)
+
+    # 3. 消除行首的 Markdown 无序列表符（如 "- 第一步" -> "第一步"）
+    text = re.sub(r'^(\s*[-+*]\s+)', '', text, flags=re.MULTILINE)
+
+    return text.strip()
 class ExperimentAgent:
     def __init__(self, config, log_callback=None):
         self.config = config
@@ -26,7 +43,7 @@ class ExperimentAgent:
             self.client = OpenAI(
                 base_url=self.base_url,
                 api_key=self.api_key,
-                timeout=60.0,  # 如果后续需要，可以在这里统一加超时（计算机网络层面防卡死）
+                timeout=1200.0,  # 如果后续需要，可以在这里统一加超时（计算机网络层面防卡死）
             )
             logger.info(
                 f"✅ OpenAI 客户端初始化成功 → model={self.default_model} | base_url={self.base_url}"
@@ -126,8 +143,14 @@ class ExperimentAgent:
 
         # 3. 构造渲染上下文
         context = {
+            '姓名': student_info.get('姓名', ''),
+            '学号': student_info.get('学号', ''),
+            '班级': student_info.get('班级', ''),
+            '年': student_info.get('年', ''),
+            '月': student_info.get('月', ''),
+            '日': student_info.get('日', ''),
             '实验名称': self.config['experiment_context'].get('experiment_name', '未知实验'),
-            'materials': materials_text if materials_text else "无资料",
+            'materials': materials_text,
             'style_profile': style_profile,
             'length': field_config.get('target_length', '300字'),
             'student_result_context': student_info.get('student_result_context', '无前置上下文'),
@@ -160,10 +183,11 @@ class ExperimentAgent:
                     model=model_name,
                     messages=[{"role": "user", "content": final_prompt}],
                     temperature=current_temp,
-                    timeout=60.0,
+                    timeout=1200.0,
                 )
                 latency = time.perf_counter() - start_time
-                generated_text = response.choices[0].message.content.strip()
+                raw_report_content = response.choices[0].message.content.strip()
+                generated_text = clean_markdown_artifacts(raw_report_content)
                 self._log(
                     f"🎉 [{student_info.get('姓名')}] API 响应成功! | 耗时: {latency:.2f}s | 生成字数: {len(generated_text)}字",
                     "success")

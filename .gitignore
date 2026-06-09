@@ -9,7 +9,7 @@ __pycache__/
 
 # 输出文件
 output/
-
+prompts/
 
 # 系统文件
 *.docx~
