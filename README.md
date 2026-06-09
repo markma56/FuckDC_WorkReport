@@ -17,7 +17,7 @@
 ## 界面预览
 
 <p align="center">
-  <img src="C:\Users\Administrator\Desktop\fuckdc\assets\界面.png" width="800" alt="应用界面截图"/>
+  <img src="./assets/界面.png" width="800" alt="应用界面截图"/>
 </p>
 ## 系统架构
 
