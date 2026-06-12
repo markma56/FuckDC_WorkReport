@@ -5,6 +5,7 @@ from openai import OpenAI
 import time
 from utils.logger import setup_logger
 from dotenv import load_dotenv
+import re
 
 load_dotenv()
 logger = setup_logger("LLMAgent")
@@ -18,7 +19,7 @@ def clean_markdown_artifacts(text: str) -> str:
         return ""
 
     # 1. 物理消除所有的星号（*）和反引号（`），但保留其中的文字
-    text = text.replace("**", "").replace("*", "").replace("`", "")
+    text = text.replace("`", "")
 
     # 2. 消除行首的 Markdown 标题符（如 "### 实验步骤" -> "实验步骤"）
     text = re.sub(r'^(#+)\s*', '', text, flags=re.MULTILINE)
